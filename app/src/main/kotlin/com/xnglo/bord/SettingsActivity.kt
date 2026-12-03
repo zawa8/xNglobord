@@ -2,9 +2,11 @@ package com.xnglo.bord
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -56,6 +58,7 @@ class SettingsActivity : Activity() {
         root.addView(title)
 
         addFontPicker(root, padding)
+        addKeyboardSwitcher(root, padding)
         addMicPermissionSection(root, padding)
 
         return root
@@ -106,6 +109,39 @@ class SettingsActivity : Activity() {
             setOnClickListener { requestMicPermission() }
         }
         root.addView(grantButton)
+    }
+
+    /**
+     * "Switch to default keyboard" button. Android doesn't let an app
+     * silently force another IME (that needs WRITE_SECURE_SETTINGS, a
+     * system-only permission), so this opens the system's own keyboard
+     * chooser, where one tap picks the default keyboard (e.g. Gboard).
+     */
+    private fun addKeyboardSwitcher(root: LinearLayout, padding: Int) {
+        val label = TextView(this).apply {
+            text = "Keyboard"
+            setTextColor(0xFF64748B.toInt())
+            textSize = 13f
+            setPadding(0, padding, 0, 8)
+        }
+        root.addView(label)
+
+        val switchButton = Button(this).apply {
+            text = "Switch to default keyboard"
+            setOnClickListener {
+                val imm = this@SettingsActivity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.showInputMethodPicker()
+            }
+        }
+        root.addView(switchButton)
+
+        val note = TextView(this).apply {
+            text = "Opens Android's keyboard chooser - tap your normal keyboard there."
+            setTextColor(0xFF64748B.toInt())
+            textSize = 12f
+            setPadding(0, 6, 0, padding)
+        }
+        root.addView(note)
     }
 
     private fun addFontPicker(root: LinearLayout, padding: Int) {
