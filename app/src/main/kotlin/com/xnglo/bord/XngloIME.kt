@@ -1,5 +1,6 @@
 package com.xnglo.bord
 
+import android.content.Context
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.inputmethodservice.Keyboard
@@ -11,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputConnection
+import android.view.inputmethod.InputMethodManager
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -301,6 +303,7 @@ class XngloIME : InputMethodService(), KeyboardView.OnKeyboardActionListener {
             MODE_SWITCH_CODE -> handleModeSwitchTap()
             SHIFT_CODE -> handleShiftTap()
             MIC_CODE -> handleMicTap()
+            GEAR_CODE -> handleGearTap()
             in HEX_LETTER_CODES -> {
                 // L Y V W P F (hex digits 10-15, xi38's own letters
                 // instead of the standard A-F) -- not part of xi38
@@ -425,6 +428,23 @@ class XngloIME : InputMethodService(), KeyboardView.OnKeyboardActionListener {
                 keyboardView.setListening(false)
             }
         })
+    }
+
+    /**
+     * Gear key tap: switches back to the previous (normally the
+     * default) keyboard. If Android has no previous keyboard to go
+     * back to, opens the system keyboard chooser instead.
+     */
+    private fun handleGearTap() {
+        if (isListening) {
+            micVoiceInput.stop()
+            isListening = false
+            keyboardView.setListening(false)
+        }
+        if (!switchToPreviousInputMethod()) {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            imm.showInputMethodPicker()
+        }
     }
 
     /** Commits recognized+converted xi38 text, tracking the last word of it for dictionary suggestions. */
@@ -588,6 +608,7 @@ class XngloIME : InputMethodService(), KeyboardView.OnKeyboardActionListener {
         private const val MODE_SWITCH_CODE = -2
         private const val SHIFT_CODE = -1
         private const val MIC_CODE = -3
+        private const val GEAR_CODE = -6
         private const val WORD_BOUNDARY_SPACE = 32
         private const val WORD_BOUNDARY_COMMA = 44
         private const val WORD_BOUNDARY_PERIOD = 46
